@@ -26,3 +26,18 @@ https://cdn.jsdelivr.net/gh/Noderrxyz/noderr-nft-assets@<commit-sha>/seed.webp
 ```
 
 Do not rename or delete files that minted tokens already point to. Add new artwork as new files.
+
+## Checking the tier links
+
+`scripts/tier_inventory.py` builds a four-tier reference table from saved testnet metadata and saved CDN responses. It runs offline and only reads local files.
+
+```
+python3 scripts/tier_inventory.py --metadata metadata.json --captures captures.json --commit <commit-sha>
+```
+
+- `metadata.json`: `{"tiers": [{"tier": "Micro", "image": "<url>"}, ...]}`
+- `captures.json`: `{"captures": [{"url": "<url>", "status": 200, "body_file": "seed.bin"}, ...]}` (`body_file` is relative to the captures file)
+
+Each metadata URL is printed exactly as supplied. For every tier the script checks the pinned commit (a full sha, matching `--commit` if given), the file path against the table above, and the returned bytes against the tracked file. Status per tier: `verified`, `mismatch`, `unverified` (no capture for that URL) or `missing` (tier or URL absent from the metadata). Add `--json` for JSON output. The exit code is 0 only when all four tiers are `verified`, 1 otherwise, 2 for unreadable input.
+
+Tests: `python3 -m pytest -q tests/test_docs42_artwork.py`
