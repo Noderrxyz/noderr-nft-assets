@@ -29,10 +29,18 @@ Do not rename or delete files that minted tokens already point to. Add new artwo
 
 ## Checking the tier links
 
-`scripts/tier_inventory.py` builds a four-tier reference table from saved testnet metadata and saved CDN responses. It runs offline and only reads local files.
+First save the testnet metadata and the CDN responses. This needs internet access. It only reads, and it needs no wallet or key.
 
 ```
-python3 scripts/tier_inventory.py --metadata metadata.json --captures captures.json --commit <commit-sha>
+python3 scripts/capture_tiers.py --out capture
+```
+
+It reads tokens at one block until it has one of each tier, then downloads the artwork each token links to. The block number and read time are saved in `capture/metadata.json`. It exits 1 and names the tier if a tier has no token, no link or no response.
+
+`scripts/tier_inventory.py` then builds a four-tier reference table from the saved files. It runs offline and only reads local files.
+
+```
+python3 scripts/tier_inventory.py --metadata capture/metadata.json --captures capture/captures.json --commit <commit-sha>
 ```
 
 - `metadata.json`: `{"tiers": [{"tier": "Micro", "image": "<url>"}, ...]}`
@@ -40,4 +48,4 @@ python3 scripts/tier_inventory.py --metadata metadata.json --captures captures.j
 
 Each metadata URL is printed exactly as supplied. For every tier the script checks the pinned commit (a full sha, matching `--commit` if given), the file path against the table above, and the returned bytes against the tracked file. Status per tier: `verified`, `mismatch`, `unverified` (no capture for that URL) or `missing` (tier or URL absent from the metadata). Add `--json` for JSON output. The exit code is 0 only when all four tiers are `verified`, 1 otherwise, 2 for unreadable input.
 
-Tests: `python3 -m pytest -q tests/test_docs42_artwork.py`
+Tests: `python3 -m pytest -q tests`
