@@ -35,7 +35,7 @@ First save the testnet metadata and the CDN responses. This needs internet acces
 python3 scripts/capture_tiers.py --out capture
 ```
 
-It reads tokens at one block until it has one of each tier, then downloads the artwork each token links to. The block number and read time are saved in `capture/metadata.json`. It exits 1 and names the tier if a tier has no token, no link or no response.
+It waits a second between requests, so all 400 token ids take about a minute. It reads tokens at one block until it has one of each tier, then downloads the artwork each token links to. The block number and read time are saved in `capture/metadata.json`. It exits 1 and names the tier if a tier has no token, no link or no response.
 
 `scripts/tier_inventory.py` then builds a four-tier reference table from the saved files. It runs offline and only reads local files.
 

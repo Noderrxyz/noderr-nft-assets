@@ -51,11 +51,14 @@ def abi_string(text: str) -> str:
 
 @pytest.fixture
 def chain(monkeypatch):
-    """A fake chain: state['tokens'] maps token id to tokenURI, missing ids revert."""
-    state = {"tokens": {}, "chain_id": 84532, "error": None, "blocks": set(), "fetched": []}
+    """A fake chain: state['tokens'] maps token id to tokenURI, missing ids revert. Pauses are noted, not waited."""
+    state = {"log": [], "tokens": {}, "chain_id": 84532, "error": None, "blocks": set(), "fetched": []}
+
+    monkeypatch.setattr(ct.time, "sleep", lambda seconds: state["log"].append(seconds))
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
+            state["log"].append("rpc")
             calls = json.loads(self.rfile.read(int(self.headers["content-length"])))
             replies = []
             for call in calls:
@@ -87,6 +90,7 @@ def chain(monkeypatch):
 
     def fetch(url):
         state["fetched"].append(url)
+        state["log"].append("cdn")
         return 200, (REPO_ROOT / url.rsplit("/", 1)[1]).read_bytes()
 
     monkeypatch.setattr(ct, "fetch", fetch)
@@ -177,3 +181,11 @@ def test_blank_metadata_counts_as_a_token_without_a_tier(chain, tmp_path):
     assert run(chain, tmp_path / "out", "--max-id", "10") == 1
     saved = json.loads((tmp_path / "out" / "metadata.json").read_text())
     assert saved["tokens"] == 2 and saved["without_tier"] == 2 and saved["tiers"] == []
+
+
+def test_requests_to_one_host_are_a_pause_apart(chain, tmp_path):
+    chain["tokens"] = {5: token("Micro"), 15: token("Validator"), 25: token("Guardian"), 26: token("Oracle")}
+    assert run(chain, tmp_path / "out") == 0
+    # the chain and block read, three batches of token ids, then four downloads
+    assert chain["log"] == ["rpc"] + [ct.PAUSE, "rpc"] * 3 + ["cdn"] + [ct.PAUSE, "cdn"] * 3
+    assert ct.PAUSE >= 1
