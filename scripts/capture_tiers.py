@@ -4,7 +4,7 @@
 Read-only. Sends ``eth_call`` requests to a Base Sepolia RPC and GET requests
 to cdn.jsdelivr.net. It needs no wallet or key and uses only the standard library.
 
-Token ids are read in order at one block until every tier has a token or
+Token ids are read in order, ten per request with a second between requests, at one block until every tier has a token or
 ``--max-id`` is reached. The tier comes from the token's own metadata. The
 artwork link is the ``image`` field, or the link inside it when ``image`` is an
 embedded SVG. Links to any other host are recorded and never fetched.
@@ -38,6 +38,7 @@ TOKEN_URI_SELECTOR = "0xc87b56dd"  # tokenURI(uint256)
 TIERS = ("Micro", "Validator", "Guardian", "Oracle")
 CDN_HOST = "cdn.jsdelivr.net"
 BATCH = 10
+PAUSE = 1  # seconds between requests to the same host, so a public RPC does not refuse the run
 TIMEOUT = 5  # seconds, per address the host resolves to
 MAX_BODY = 20 * 1024 * 1024
 JSON_PREFIX = "data:application/json;base64,"
@@ -171,6 +172,7 @@ def find_tiers(rpc: str, block: str, max_id: int) -> tuple[dict[str, tuple[int, 
     found: dict[str, tuple[int, dict[str, Any]]] = {}
     counts = {"last_id_read": 0, "tokens": 0, "without_tier": 0}
     for start in range(1, max_id + 1, BATCH):
+        time.sleep(PAUSE)
         ids = range(start, min(start + BATCH, max_id + 1))
         calls = [
             ("eth_call", [{"to": CONTRACT, "data": f"{TOKEN_URI_SELECTOR}{token_id:064x}"}, block]) for token_id in ids
@@ -202,6 +204,7 @@ def capture(rpc: str, out: Path, max_id: int) -> int:
     tiers: list[dict[str, Any]] = []
     captures: list[dict[str, Any]] = []
     complete = True
+    asked_cdn = False
     for tier in TIERS:
         if tier not in found:
             print(f"{tier}: no token found in ids 1 to {counts['last_id_read']}")
@@ -222,6 +225,9 @@ def capture(rpc: str, out: Path, max_id: int) -> int:
             print(f"{tier}: token {token_id}, not fetched, link is not on {CDN_HOST}: {link}")
             complete = False
             continue
+        if asked_cdn:
+            time.sleep(PAUSE)
+        asked_cdn = True
         try:
             status, body = fetch(link)
         except OSError as exc:
