@@ -12,6 +12,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import BytesIO
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -219,9 +220,12 @@ def test_rpc_batch_reports_last_failure(monkeypatch, http_error, expected):
     assert events == ["rpc", 1, "rpc", 2, "rpc"]
 
 
-def test_wrong_chain_is_refused(chain, tmp_path):
+def test_wrong_chain_is_refused(chain, tmp_path, capsys):
     chain["chain_id"] = 8453
-    assert run(chain, tmp_path / "out") == 2
+    with patch.object(ct, "int", wraps=int, create=True) as parse:
+        assert run(chain, tmp_path / "out") == 2
+    assert capsys.readouterr().err == "error: RPC is on chain 8453, expected 84532\n"
+    parse.assert_called_once_with(hex(chain["chain_id"]), 16)
 
 
 def test_blank_metadata_counts_as_a_token_without_a_tier(chain, tmp_path):

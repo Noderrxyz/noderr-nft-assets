@@ -198,8 +198,9 @@ def find_tiers(rpc: str, block: str, max_id: int) -> tuple[dict[str, tuple[int, 
 
 def capture(rpc: str, out: Path, max_id: int) -> int:
     chain, head = rpc_batch(rpc, [("eth_chainId", []), ("eth_blockNumber", [])])
-    if int(result(chain), 16) != CHAIN_ID:
-        raise ReadError(f"RPC is on chain {int(result(chain), 16)}, expected {CHAIN_ID}")
+    chain_id = int(result(chain), 16)
+    if chain_id != CHAIN_ID:
+        raise ReadError(f"RPC is on chain {chain_id}, expected {CHAIN_ID}")
     block = int(result(head), 16) - 5  # a few blocks back, so every RPC backend has it
     found, counts = find_tiers(rpc, hex(block), max_id)
 
