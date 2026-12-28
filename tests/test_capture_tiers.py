@@ -5,6 +5,8 @@ from __future__ import annotations
 import base64
 import importlib.util
 import json
+import runpy
+import subprocess
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -28,6 +30,26 @@ ct = load("capture_tiers")
 ti = load("tier_inventory")
 SHA = "0123456789abcdef0123456789abcdef01234567"
 FILES = dict(ti.TIERS)
+
+
+def test_capture_follows_sibling_inventory_order(tmp_path):
+    scripts = REPO_ROOT / "scripts"
+    capture = tmp_path / "capture_tiers.py"
+    capture.write_bytes((scripts / capture.name).read_bytes())
+    inventory = tmp_path / "tier_inventory.py"
+    inventory.write_text((scripts / inventory.name).read_text() + "\nTIERS = TIERS[::-1]\n")
+
+    reordered = runpy.run_path(str(capture))
+    assert reordered["TIERS"] == tuple(reversed(FILES))
+
+
+@pytest.mark.parametrize("script, option", [("capture_tiers.py", "--out"), ("tier_inventory.py", "--metadata")])
+def test_standalone_help(script, option, tmp_path):
+    result = subprocess.run(
+        [sys.executable, "-I", str(REPO_ROOT / "scripts" / script), "--help"],
+        cwd=tmp_path, capture_output=True, text=True, check=True,
+    )
+    assert option in result.stdout
 
 
 def link(tier: str) -> str:

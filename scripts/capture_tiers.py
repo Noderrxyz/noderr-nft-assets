@@ -23,6 +23,7 @@ import base64
 import binascii
 import json
 import re
+import runpy
 import sys
 import time
 import urllib.error
@@ -32,10 +33,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+# File-based imports need not put the scripts directory on sys.path.
+_INVENTORY = Path(__file__).resolve().with_name("tier_inventory.py")
+TIERS = tuple(name for name, _ in runpy.run_path(str(_INVENTORY))["TIERS"])
+
 CONTRACT = "0xD67326eE24F3a5fcb8a12AaD294Dc610642F96cC"
 CHAIN_ID = 84532
 TOKEN_URI_SELECTOR = "0xc87b56dd"  # tokenURI(uint256)
-TIERS = ("Micro", "Validator", "Guardian", "Oracle")
 CDN_HOST = "cdn.jsdelivr.net"
 BATCH = 10
 PAUSE = 1  # seconds between requests to the same host, so a public RPC does not refuse the run
