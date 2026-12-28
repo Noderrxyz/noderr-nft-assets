@@ -66,7 +66,6 @@ def rpc_batch(rpc: str, calls: list[tuple[str, list[Any]]]) -> list[dict[str, An
     request = urllib.request.Request(
         rpc, data=body, headers={"content-type": "application/json", "user-agent": USER_AGENT}
     )
-    problem = ""
     for attempt in range(3):
         if attempt:
             time.sleep(attempt)
