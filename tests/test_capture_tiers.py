@@ -8,6 +8,7 @@ import json
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from io import BytesIO
 from pathlib import Path
 
 import pytest
@@ -169,6 +170,31 @@ def test_http_429_is_retried(chain, monkeypatch, tmp_path):
     chain["tokens"] = {1: token("Micro")}
     assert run(chain, tmp_path / "out", "--max-id", "10") == 1  # three tiers are absent
     assert len(tries) == 3  # one refused, then the header batch and the token batch
+
+
+@pytest.mark.parametrize(
+    "http_error, expected",
+    [
+        (False, 'incomplete batch reply: [{"id": 3}]'),
+        (True, "HTTP Error 503: busy on attempt 3"),
+    ],
+)
+def test_rpc_batch_reports_last_failure(monkeypatch, http_error, expected):
+    events = []
+
+    def fail(request, timeout):
+        events.append("rpc")
+        attempt = events.count("rpc")
+        if http_error:
+            raise ct.urllib.error.HTTPError(request.full_url, 503, f"busy on attempt {attempt}", None, None)
+        return BytesIO(json.dumps([{"id": attempt}]).encode())  # requested id is 0
+
+    monkeypatch.setattr(ct.time, "sleep", events.append)
+    monkeypatch.setattr(ct.urllib.request, "urlopen", fail)
+    with pytest.raises(ct.ReadError) as error:
+        ct.rpc_batch("https://rpc.invalid", [("eth_chainId", [])])
+    assert str(error.value) == f"RPC failed after 3 tries: {expected}"
+    assert events == ["rpc", 1, "rpc", 2, "rpc"]
 
 
 def test_wrong_chain_is_refused(chain, tmp_path):
