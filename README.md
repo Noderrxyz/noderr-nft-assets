@@ -9,16 +9,16 @@ Live. Public files served through the jsDelivr CDN, pinned to a commit sha so th
 ## Published artwork
 
 On 29 December 2026, we checked one token per tier at Base Sepolia block
-77,965,922. Each file name below links to the exact URL in that token’s
-metadata. All four requests returned HTTP 200. Each response matched the
+77,965,922. The token IDs link to the image URLs in the token metadata.
+All four requests returned HTTP 200. Each response matched the
 size and SHA-256 hash of the file at the commit in its URL.
 
-| Tier | Token ID | Image | Bytes |
-|---|---:|---|---:|
-| Micro | 1 | [seed.webp](https://cdn.jsdelivr.net/gh/Noderrxyz/noderr-nft-assets@ccb45c9db50adb7ecba05306ae7fc4d967b0b7b8/seed.webp) | 162,928 |
-| Validator | 43 | [ring.webp](https://cdn.jsdelivr.net/gh/Noderrxyz/noderr-nft-assets@ccb45c9db50adb7ecba05306ae7fc4d967b0b7b8/ring.webp) | 166,276 |
-| Guardian | 45 | [sphere.webp](https://cdn.jsdelivr.net/gh/Noderrxyz/noderr-nft-assets@ccb45c9db50adb7ecba05306ae7fc4d967b0b7b8/sphere.webp) | 287,508 |
-| Oracle | 112 | [nexus.webp](https://cdn.jsdelivr.net/gh/Noderrxyz/noderr-nft-assets@ccb45c9db50adb7ecba05306ae7fc4d967b0b7b8/nexus.webp) | 187,742 |
+| Tier | File | Token ID | Bytes |
+|---|---|---:|---:|
+| Micro | `seed.webp` | [1](https://cdn.jsdelivr.net/gh/Noderrxyz/noderr-nft-assets@ccb45c9db50adb7ecba05306ae7fc4d967b0b7b8/seed.webp) | 162,928 |
+| Validator | `ring.webp` | [43](https://cdn.jsdelivr.net/gh/Noderrxyz/noderr-nft-assets@ccb45c9db50adb7ecba05306ae7fc4d967b0b7b8/ring.webp) | 166,276 |
+| Guardian | `sphere.webp` | [45](https://cdn.jsdelivr.net/gh/Noderrxyz/noderr-nft-assets@ccb45c9db50adb7ecba05306ae7fc4d967b0b7b8/sphere.webp) | 287,508 |
+| Oracle | `nexus.webp` | [112](https://cdn.jsdelivr.net/gh/Noderrxyz/noderr-nft-assets@ccb45c9db50adb7ecba05306ae7fc4d967b0b7b8/nexus.webp) | 187,742 |
 
 UtilityNFT contract (Base Sepolia testnet): `0xD67326eE24F3a5fcb8a12AaD294Dc610642F96cC`
 
