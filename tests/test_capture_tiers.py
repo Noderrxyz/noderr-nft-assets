@@ -5,11 +5,14 @@ from __future__ import annotations
 import base64
 import importlib.util
 import json
+import runpy
+import subprocess
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import BytesIO
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -28,6 +31,26 @@ ct = load("capture_tiers")
 ti = load("tier_inventory")
 SHA = "0123456789abcdef0123456789abcdef01234567"
 FILES = dict(ti.TIERS)
+
+
+def test_capture_follows_sibling_inventory_order(tmp_path):
+    scripts = REPO_ROOT / "scripts"
+    capture = tmp_path / "capture_tiers.py"
+    capture.write_bytes((scripts / capture.name).read_bytes())
+    inventory = tmp_path / "tier_inventory.py"
+    inventory.write_text((scripts / inventory.name).read_text() + "\nTIERS = TIERS[::-1]\n")
+
+    reordered = runpy.run_path(str(capture))
+    assert reordered["TIERS"] == tuple(reversed(FILES))
+
+
+@pytest.mark.parametrize("script, option", [("capture_tiers.py", "--out"), ("tier_inventory.py", "--metadata")])
+def test_standalone_help(script, option, tmp_path):
+    result = subprocess.run(
+        [sys.executable, "-I", str(REPO_ROOT / "scripts" / script), "--help"],
+        cwd=tmp_path, capture_output=True, text=True, check=True,
+    )
+    assert option in result.stdout
 
 
 def link(tier: str) -> str:
@@ -197,9 +220,12 @@ def test_rpc_batch_reports_last_failure(monkeypatch, http_error, expected):
     assert events == ["rpc", 1, "rpc", 2, "rpc"]
 
 
-def test_wrong_chain_is_refused(chain, tmp_path):
+def test_wrong_chain_is_refused(chain, tmp_path, capsys):
     chain["chain_id"] = 8453
-    assert run(chain, tmp_path / "out") == 2
+    with patch.object(ct, "int", wraps=int, create=True) as parse:
+        assert run(chain, tmp_path / "out") == 2
+    assert capsys.readouterr().err == "error: RPC is on chain 8453, expected 84532\n"
+    parse.assert_called_once_with(hex(chain["chain_id"]), 16)
 
 
 def test_blank_metadata_counts_as_a_token_without_a_tier(chain, tmp_path):

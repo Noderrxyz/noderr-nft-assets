@@ -23,6 +23,7 @@ import base64
 import binascii
 import json
 import re
+import runpy
 import sys
 import time
 import urllib.error
@@ -32,10 +33,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+# File-based imports need not put the scripts directory on sys.path.
+_INVENTORY = Path(__file__).resolve().with_name("tier_inventory.py")
+TIERS = tuple(name for name, _ in runpy.run_path(str(_INVENTORY))["TIERS"])
+
 CONTRACT = "0xD67326eE24F3a5fcb8a12AaD294Dc610642F96cC"
 CHAIN_ID = 84532
 TOKEN_URI_SELECTOR = "0xc87b56dd"  # tokenURI(uint256)
-TIERS = ("Micro", "Validator", "Guardian", "Oracle")
 CDN_HOST = "cdn.jsdelivr.net"
 BATCH = 10
 PAUSE = 1  # seconds between requests to the same host, so a public RPC does not refuse the run
@@ -194,8 +198,9 @@ def find_tiers(rpc: str, block: str, max_id: int) -> tuple[dict[str, tuple[int, 
 
 def capture(rpc: str, out: Path, max_id: int) -> int:
     chain, head = rpc_batch(rpc, [("eth_chainId", []), ("eth_blockNumber", [])])
-    if int(result(chain), 16) != CHAIN_ID:
-        raise ReadError(f"RPC is on chain {int(result(chain), 16)}, expected {CHAIN_ID}")
+    chain_id = int(result(chain), 16)
+    if chain_id != CHAIN_ID:
+        raise ReadError(f"RPC is on chain {chain_id}, expected {CHAIN_ID}")
     block = int(result(head), 16) - 5  # a few blocks back, so every RPC backend has it
     found, counts = find_tiers(rpc, hex(block), max_id)
 
