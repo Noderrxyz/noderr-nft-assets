@@ -6,14 +6,19 @@ Artwork for the Noderr node tier NFTs (the UtilityNFT contract on Base Sepolia t
 
 Live. Public files served through the jsDelivr CDN, pinned to a commit sha so the links never change.
 
-## Files
+## Published artwork
 
-| Tier | File |
-|---|---|
-| Micro | `seed.webp` |
-| Validator | `ring.webp` |
-| Guardian | `sphere.webp` |
-| Oracle | `nexus.webp` |
+On 29 December 2026, we checked one token per tier at Base Sepolia block
+77,965,922. The token IDs link to the image URLs in the token metadata.
+All four requests returned HTTP 200. Each response matched the
+size and SHA-256 hash of the file at the commit in its URL.
+
+| Tier | File | Token ID | Bytes |
+|---|---|---:|---:|
+| Micro | `seed.webp` | [1](https://cdn.jsdelivr.net/gh/Noderrxyz/noderr-nft-assets@ccb45c9db50adb7ecba05306ae7fc4d967b0b7b8/seed.webp) | 162,928 |
+| Validator | `ring.webp` | [43](https://cdn.jsdelivr.net/gh/Noderrxyz/noderr-nft-assets@ccb45c9db50adb7ecba05306ae7fc4d967b0b7b8/ring.webp) | 166,276 |
+| Guardian | `sphere.webp` | [45](https://cdn.jsdelivr.net/gh/Noderrxyz/noderr-nft-assets@ccb45c9db50adb7ecba05306ae7fc4d967b0b7b8/sphere.webp) | 287,508 |
+| Oracle | `nexus.webp` | [112](https://cdn.jsdelivr.net/gh/Noderrxyz/noderr-nft-assets@ccb45c9db50adb7ecba05306ae7fc4d967b0b7b8/nexus.webp) | 187,742 |
 
 UtilityNFT contract (Base Sepolia testnet): `0xD67326eE24F3a5fcb8a12AaD294Dc610642F96cC`
 
